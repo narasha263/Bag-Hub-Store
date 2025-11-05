@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BagHub - Buy & Sell Premium Bags</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        .bag-card {
+            transition: all 0.3s ease;
+        }
+        .bag-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        .hero-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .cart-badge {
+            animation: bounce 0.5s ease;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        .modal {
+            backdrop-filter: blur(10px);
+        }
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Header -->
+    <header class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 hero-gradient rounded-xl flex items-center justify-center">
+                        <span class="text-white text-2xl">👜</span>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900">BagHub</h1>
+                        <p class="text-xs text-gray-500">Buy & Sell Premium Bags</p>
+                    </div>
+                </div>
+                
+                <nav class="hidden md:flex space-x-8">
+                    <a href="#" class="text-gray-700 hover:text-purple-600 font-medium">Shop</a>
+                    <a href="#" class="text-gray-700 hover:text-purple-600 font-medium" onclick="showSellModal()">Sell</a>
+                    <a href="#" class="text-gray-700 hover:text-purple-600 font-medium">Categories</a>
+                    <a href="#" class="text-gray-700 hover:text-purple-600 font-medium">About</a>
+                </nav>
+
+                <div class="flex items-center space-x-4">
+                    <button class="relative p-2 text-gray-600 hover:text-purple-600" onclick="toggleCart()">
+                        <span class="text-2xl">🛒</span>
+                        <span id="cart-count" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+                    </button>
+                    <button class="hero-gradient text-white px-6 py-2 rounded-lg font-medium hover:opacity-90 transition-opacity" onclick="showSellModal()">
+                        Sell Your Bag
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-gradient text-white py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-5xl font-bold mb-6">Premium Bags Marketplace</h2>
+            <p class="text-xl mb-8 opacity-90">Buy authentic designer bags or sell yours to fashion lovers worldwide</p>
+            
+            <!-- Search Bar -->
+            <div class="max-w-2xl mx-auto bg-white rounded-2xl p-4 shadow-2xl">
+                <div class="flex">
+                    <input type="text" placeholder="Search for bags, brands, or styles..." class="flex-1 px-4 py-3 border-0 focus:ring-0 focus:outline-none text-gray-700">
+                    <button class="hero-gradient text-white px-8 py-3 rounded-xl font-medium hover:opacity-90 transition-opacity">
+                        🔍 Search
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <h3 class="text-3xl font-bold text-center text-gray-900 mb-8">Shop by Category</h3>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div class="bg-white rounded-2xl p-6 text-center shadow-lg hover:shadow-xl transition-shadow cursor-pointer" onclick="filterBags('handbag')">
+                <div class="text-4xl mb-3">👜</div>
+                <h4 class="font-semibold text-gray-900">Handbags</h4>
+                <p class="text-sm text-gray-500">125 items</p>
+            </div>
+            <div class="bg-white rounded-2xl p-6 text-center shadow-lg hover:shadow-xl transition-shadow cursor-pointer" onclick="filterBags('backpack')">
+                <div class="text-4xl mb-3">🎒</div>
+                <h4 class="font-semibold text-gray-900">Backpacks</h4>
+                <p class="text-sm text-gray-500">89 items</p>
+            </div>
+            <div class="bg-white rounded-2xl p-6 text-center shadow-lg hover:shadow-xl transition-shadow cursor-pointer" onclick="filterBags('clutch')">
+                <div class="text-4xl mb-3">👛</div>
+                <h4 class="font-semibold text-gray-900">Clutches</h4>
+                <p class="text-sm text-gray-500">67 items</p>
+            </div>
+            <div class="bg-white rounded-2xl p-6 text-center shadow-lg hover:shadow-xl transition-shadow cursor-pointer" onclick="filterBags('tote')">
+                <div class="text-4xl mb-3">🛍️</div>
+                <h4 class="font-semibold text-gray-900">Tote Bags</h4>
+                <p class="text-sm text-gray-500">94 items</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Products -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="flex justify-between items-center mb-8">
+            <h3 class="text-3xl font-bold text-gray-900">Featured Bags</h3>
+            <div class="flex space-x-4">
+                <button class="px-4 py-2 bg-purple-100 text-purple-600 rounded-lg font-medium" onclick="filterBags('all')">All</button>
+                <button class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg font-medium" onclick="filterBags('new')">New Arrivals</button>
+                <button class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg font-medium" onclick="filterBags('sale')">On Sale</button>
+            </div>
+        </div>
+
+        <div id="products-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <!-- Product Cards -->
+            <div class="bag-card bg-white rounded-2xl shadow-lg overflow-hidden" data-category="handbag new">
+                <div class="relative">
+                    <div class="h-64 bg-gradient-to-br from-pink-200 to-pink-400 flex items-center justify-center">
+                        <span class="text-6xl">👜</span>
+                    </div>
+                    <div class="absolute top-4 left-4 bg-green-500 text-white px-3 py-1 rounded-full text-sm font-medium">
+                        New
+                    </div>
+                    <button class="absolute top-4 right-4 bg-white p-2 rounded-full shadow-lg hover:bg-gray-50" onclick="toggleWishlist(this)">
+                        <span class="text-gray-400">🤍</span>
+                    </button>
+                </div>
+                <div class="p-6">
+                    <h4 class="font-bold text-gray-900 mb-2">Designer Leather Handbag</h4>
+                    <p class="text-gray-600 text-sm mb-3">Premium Italian leather with gold hardware</p>
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-2xl font-bold text-purple-600">$299</span>
+                        <div class="flex text-yellow-400">
+                            ⭐⭐⭐⭐⭐ <span class="text-gray-500 text-sm ml-1">(24)</span>
+                        </div>
+                    </div>
+                    <button class="w-full hero-gradient text-white py-3 rounded-lg font-medium hover:opacity-90 transition-opacity" onclick="addToCart('Designer Leather Handbag', 299)">
+                        Add to Cart
+                    </button>
+                </div>
+            </div>
+
+            <div class="bag-card bg-white rounded-2xl shadow-lg overflow-hidden" data-category="backpack sale">
+                <div class="relative">
+                    <div class="h-64 bg-gradient-to-br from-blue-200 to-blue-400 flex items-center justify-center">
+                        <span class="text-6xl">🎒</span>
+                    </div>
+                    <div class="absolute top-4 left-4 bg-red-500 text-white px-3 py-1 rounded-full text-sm font-medium">
+                        -30%
+                    </div>
+                    <button class="absolute top-4 right-4 bg-white p-2 rounded-full shadow-lg hover:bg-gray-50" onclick="toggleWishlist(this)">
+                        <span class="text-gray-400">🤍</span>
+                    </button>
+                </div>
+                <div class="p-6">
+                    <h4 class="font-bold text-gray-900 mb-2">Travel Backpack Pro</h4>
+                    <p class="text-gray-600 text-sm mb-3">Water-resistant with laptop compartment</p>
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <span class="text-2xl font-bold text-purple-600">$89</span>
+                            <span class="text-gray-400 line-through ml-2">$129</span>
+                        </div>
+                        <div class="flex text-yellow-400">
+                            ⭐⭐⭐⭐⭐ <span class="text-gray-500 text-sm ml-1">(18)</span>
+                        </div>
+                    </div>
+                    <button class="w-full hero-gradient text-white py-3 rounded-lg font-medium hover:opacity-90 transition-opacity" onclick="addToCart('Travel Backpack Pro', 89)">
+                        Add to Cart
+                    </button>
+                </div>
+            </div>
+
+            <div class="bag-card bg-white rounded-2xl shadow-lg overflow-hidden" data-category="clutch">
+                <div class="relative">
+                    <div class="h-64 bg-gradient-to-br from-purple-200 to-purple-400 flex items-center justify-center">
+                        <span class="text-6xl">👛</span>
+                    </div>
+                    <button class="absolute top-4 right-4 bg-white p-2 rounded-full shadow-lg hover:bg-gray-50" onclick="toggleWishlist(this)">
+                        <span class="text-gray-400">🤍</span>
+                    </button>
+                </div>
+                <div class="p-6">
+                    <h4 class="font-bold text-gray-900 mb-2">Evening Clutch Elegant</h4>
+                    <p class="text-gray-600 text-sm mb-3">Perfect for special occasions and events</p>
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-2xl font-bold text-purple-600">$159</span>
+                        <div class="flex text-yellow-400">
+                            ⭐⭐⭐⭐⭐ <span class="text-gray-500 text-sm ml-1">(31)</span>
+                        </div>
+                    </div>
+                    <button class="w-full hero-gradient text-white py-3 rounded-lg font-medium hover:opacity-90 transition-opacity" onclick="addToCart('Evening Clutch Elegant', 159)">
+                        Add to Cart
+                    </button>
+                </div>
+            </div>
+
+            <div class="bag-card bg-white rounded-2xl shadow-lg overflow-hidden" data-category="tote new">
+                <div class="relative">
+                    <div class="h-64 bg-gradient-to-br from-green-200 to-green-400 flex items-center justify-center">
+                        <span class="text-6xl">🛍️</span>
+                    </div>
+                    <div class="absolute top-4 left-4 bg-green-500 text-white px-3 py-1 rounded-full text-sm font-medium">
+                        New
+                    </div>
+                    <button class="absolute top-4 right-4 bg-white p-2 rounded-full shadow-lg hover:bg-gray-50" onclick="toggleWishlist(this)">
+                        <span class="text-gray-400">🤍</span>
+                    </button>
+                </div>
+                <div class="p-6">
+                    <h4 class="font-bold text-gray-900 mb-2">Canvas Tote Bag</h4>
+                    <p class="text-gray-600 text-sm mb-3">Eco-friendly and spacious for daily use</p>
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-2xl font-bold text-purple-600">$45</span>
+                        <div class="flex text-yellow-400">
+                            ⭐⭐⭐⭐⭐ <span class="text-gray-500 text-sm ml-1">(12)</span>
+                        </div>
+                    </div>
+                    <button class="w-full hero-gradient text-white py-3 rounded-lg font-medium hover:opacity-90 transition-opacity" onclick="addToCart('Canvas Tote Bag', 45)">
+                        Add to Cart
+                    </button>
+                </div>
+            </div>
+
+            <div class="bag-card bg-white rounded-2xl shadow-lg overflow-hidden" data-category="handbag sale">
+                <div class="relative">
+                    <div class="h-64 bg-gradient-to-br from-yellow-200 to-orange-400 flex items-center justify-center">
+                        <span class="text-6xl">👜</span>
+                    </div>
+                    <div class="absolute top-4 left-4 bg-red-500 text-white px-3 py-1 rounded-full text-sm font-medium">
+                        -25%
+                    </div>
+                    <button class="absolute top-4 right-4 bg-white p-2 rounded-full shadow-lg hover:bg-gray-50" onclick="toggleWishlist(this)">
+                        <span class="text-gray-400">🤍</span>
+                    </button>
+                </div>
+                <div class="p-6">
+                    <h4 class="font-bold text-gray-900 mb-2">Vintage Crossbody Bag</h4>
+                    <p class="text-gray-600 text-sm mb-3">Retro style with modern functionality</p>
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <span class="text-2xl font-bold text-purple-600">$119</span>
+                            <span class="text-gray-400 line-through ml-2">$159</span>
+                        </div>
+                        <div class="flex text-yellow-400">
+                            ⭐⭐⭐⭐⭐ <span class="text-gray-500 text-sm ml-1">(27)</span>
+                        </div>
+                    </div>
+                    <button class="w-full hero-gradient text-white py-3 rounded-lg font-medium hover:opacity-90 transition-opacity" onclick="addToCart('Vintage Crossbody Bag', 119)">
+                        Add to Cart
+                    </button>
+                </div>
+            </div>
+
+            <div class="bag-card bg-white rounded-2xl shadow-lg overflow-hidden" data-category="backpack">
+                <div class="relative">
+                    <div class="h-64 bg-gradient-to-br from-indigo-200 to-indigo-400 flex items-center justify-center">
+                        <span class="text-6xl">🎒</span>
+                    </div>
+                    <button class="absolute top-4 right-4 bg-white p-2 rounded-full shadow-lg hover:bg-gray-50" onclick="toggleWishlist(this)">
+                        <span class="text-gray-400">🤍</span>
+                    </button>
+                </div>
+                <div class="p-6">
+                    <h4 class="font-bold text-gray-900 mb-2">Urban Explorer Backpack</h4>
+                    <p class="text-gray-600 text-sm mb-3">Durable design for city adventures</p>
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="text-2xl font-bold text-purple-600">$79</span>
+                        <div class="flex text-yellow-400">
+                            ⭐⭐⭐⭐⭐ <span class="text-gray-500 text-sm ml-1">(15)</span>
+                        </div>
+                    </div>
+                    <button class="w-full hero-gradient text-white py-3 rounded-lg font-medium hover:opacity-90 transition-opacity" onclick="addToCart('Urban Explorer Backpack', 79)">
+                        Add to Cart
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sell Your Bag Section -->
+    <section class="bg-white py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h3 class="text-3xl font-bold text-gray-900 mb-6">Sell Your Bags</h3>
+            <p class="text-lg text-gray-600 mb-8">Turn your unused bags into cash. It's easy and secure!</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+                <div class="p-6">
+                    <div class="w-16 h-16 hero-gradient rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-white text-2xl">📸</span>
+                    </div>
+                    <h4 class="font-bold text-gray-900 mb-2">1. Upload Photos</h4>
+                    <p class="text-gray-600">Take clear photos of your bag from multiple angles</p>
+                </div>
+                <div class="p-6">
+                    <div class="w-16 h-16 hero-gradient rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-white text-2xl">💰</span>
+                    </div>
+                    <h4 class="font-bold text-gray-900 mb-2">2. Set Your Price</h4>
+                    <p class="text-gray-600">We'll help you price it competitively based on market data</p>
+                </div>
+                <div class="p-6">
+                    <div class="w-16 h-16 hero-gradient rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span class="text-white text-2xl">🚚</span>
+                    </div>
+                    <h4 class="font-bold text-gray-900 mb-2">3. Ship & Get Paid</h4>
+                    <p class="text-gray-600">We handle the transaction and you get paid instantly</p>
+                </div>
+            </div>
+            <button class="hero-gradient text-white px-8 py-4 rounded-lg font-medium text-lg hover:opacity-90 transition-opacity" onclick="showSellModal()">
+                Start Selling Now
+            </button>
+        </div>
+    </section>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-sidebar" class="fixed right-0 top-0 h-full w-96 bg-white shadow-2xl transform translate-x-full transition-transform duration-300 z-50">
+        <div class="p-6 border-b">
+            <div class="flex justify-between items-center">
+                <h3 class="text-xl font-bold text-gray-900">Shopping Cart</h3>
+                <button onclick="toggleCart()" class="text-gray-500 hover:text-gray-700">
+                    <span class="text-2xl">✕</span>
+                </button>
+            </div>
+        </div>
+        <div id="cart-items" class="flex-1 overflow-y-auto p-6">
+            <div class="text-center text-gray-500 py-8">
+                <span class="text-4xl block mb-4">🛒</span>
+                <p>Your cart is empty</p>
+            </div>
+        </div>
+        <div id="cart-footer" class="border-t p-6 hidden">
+            <div class="flex justify-between items-center mb-4">
+                <span class="text-lg font-bold">Total:</span>
+                <span id="cart-total" class="text-2xl font-bold text-purple-600">$0</span>
+            </div>
+            <button class="w-full hero-gradient text-white py-3 rounded-lg font-medium hover:opacity-90 transition-opacity" onclick="checkout()">
+                Proceed to Checkout
+            </button>
+        </div>
+    </div>
+
+    <!-- Sell Modal -->
+    <div id="sell-modal" class="fixed inset-0 bg-black bg-opacity-50 modal hidden items-center justify-center z-50">
+        <div class="bg-white rounded-2xl p-8 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-900">Sell Your Bag</h3>
+                <button onclick="closeSellModal()" class="text-gray-500 hover:text-gray-700">
+                    <span class="text-2xl">✕</span>
+                </button>
+            </div>
+            
+            <form onsubmit="submitSellForm(event)" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Bag Brand</label>
+                        <input type="text" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="e.g., Louis Vuitton, Gucci">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Model/Style</label>
+                        <input type="text" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="e.g., Neverfull MM">
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Category</label>
+                        <select required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                            <option value="">Select Category</option>
+                            <option value="handbag">Handbag</option>
+                            <option value="backpack">Backpack</option>
+                            <option value="clutch">Clutch</option>
+                            <option value="tote">Tote Bag</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Condition</label>
+                        <select required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                            <option value="">Select Condition</option>
+                            <option value="new">New with Tags</option>
+                            <option value="excellent">Excellent</option>
+                            <option value="good">Good</option>
+                            <option value="fair">Fair</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">Description</label>
+                    <textarea required rows="4" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Describe your bag's features, condition, and any included accessories..."></textarea>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Your Asking Price</label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-3 text-gray-500">$</span>
+                            <input type="number" required min="1" class="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="299">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Original Retail Price</label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-3 text-gray-500">$</span>
+                            <input type="number" min="1" class="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="450">
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 font-medium mb-2">Upload Photos</label>
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-purple-400 transition-colors">
+                        <span class="text-4xl block mb-2">📸</span>
+                        <p class="text-gray-600 mb-2">Click to upload or drag and drop</p>
+                        <p class="text-sm text-gray-500">Upload up to 8 photos (JPG, PNG)</p>
+                        <input type="file" multiple accept="image/*" class="hidden">
+                    </div>
+                </div>
+                
+                <div class="flex space-x-4">
+                    <button type="button" onclick="closeSellModal()" class="flex-1 px-6 py-3 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 hero-gradient text-white py-3 rounded-lg font-medium hover:opacity-90 transition-opacity">
+                        List My Bag
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="w-10 h-10 hero-gradient rounded-xl flex items-center justify-center">
+                            <span class="text-white text-xl">👜</span>
+                        </div>
+                        <h3 class="text-xl font-bold">BagHub</h3>
+                    </div>
+                    <p class="text-gray-400">The premier marketplace for buying and selling authentic designer bags.</p>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Shop</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">Handbags</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Backpacks</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Clutches</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Tote Bags</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Sell</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">How to Sell</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Pricing Guide</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Seller Protection</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Shipping Info</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Support</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">Help Center</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Contact Us</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Returns</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Authentication</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2024 BagHub. All rights reserved. | Secure payments | Authentic guarantee</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let cart = [];
+        let cartTotal = 0;
+
+        function addToCart(name, price) {
+            cart.push({ name, price });
+            updateCartUI();
+            
+            // Show success animation
+            const cartCount = document.getElementById('cart-count');
+            cartCount.classList.add('cart-badge');
+            setTimeout(() => cartCount.classList.remove('cart-badge'), 500);
+        }
+
+        function updateCartUI() {
+            const cartCount = document.getElementById('cart-count');
+            const cartItems = document.getElementById('cart-items');
+            const cartFooter = document.getElementById('cart-footer');
+            const cartTotalEl = document.getElementById('cart-total');
+            
+            cartCount.textContent = cart.length;
+            cartTotal = cart.reduce((sum, item) => sum + item.price, 0);
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = `
+                    <div class="text-center text-gray-500 py-8">
+                        <span class="text-4xl block mb-4">🛒</span>
+                        <p>Your cart is empty</p>
+                    </div>
+                `;
+                cartFooter.classList.add('hidden');
+            } else {
+                cartItems.innerHTML = cart.map((item, index) => `
+                    <div class="flex justify-between items-center py-4 border-b">
+                        <div>
+                            <h4 class="font-medium text-gray-900">${item.name}</h4>
+                            <p class="text-purple-600 font-bold">$${item.price}</p>
+                        </div>
+                        <button onclick="removeFromCart(${index})" class="text-red-500 hover:text-red-700">
+                            🗑️
+                        </button>
+                    </div>
+                `).join('');
+                cartFooter.classList.remove('hidden');
+                cartTotalEl.textContent = `$${cartTotal}`;
+            }
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            sidebar.classList.toggle('translate-x-full');
+        }
+
+        function toggleWishlist(button) {
+            const heart = button.querySelector('span');
+            if (heart.textContent === '🤍') {
+                heart.textContent = '❤️';
+                button.classList.add('bg-red-50');
+            } else {
+                heart.textContent = '🤍';
+                button.classList.remove('bg-red-50');
+            }
+        }
+
+        function filterBags(category) {
+            const cards = document.querySelectorAll('.bag-card');
+            const buttons = document.querySelectorAll('button[onclick^="filterBags"]');
+            
+            // Update button states
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-purple-100', 'text-purple-600');
+                btn.classList.add('text-gray-600', 'hover:bg-gray-100');
+            });
+            event.target.classList.remove('text-gray-600', 'hover:bg-gray-100');
+            event.target.classList.add('bg-purple-100', 'text-purple-600');
+            
+            // Filter cards
+            cards.forEach(card => {
+                const categories = card.dataset.category;
+                if (category === 'all' || categories.includes(category)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function showSellModal() {
+            document.getElementById('sell-modal').classList.remove('hidden');
+            document.getElementById('sell-modal').classList.add('flex');
+        }
+
+        function closeSellModal() {
+            document.getElementById('sell-modal').classList.add('hidden');
+            document.getElementById('sell-modal').classList.remove('flex');
+        }
+
+        function submitSellForm(event) {
+            event.preventDefault();
+            
+            // Simulate form submission
+            alert('🎉 Your bag has been listed successfully! We\'ll review it and notify you once it\'s live on the marketplace.');
+            closeSellModal();
+            
+            // Reset form
+            event.target.reset();
+        }
+
+        function checkout() {
+            if (cart.length === 0) return;
+            
+            alert(`🎉 Order placed successfully!\n\nTotal: $${cartTotal}\nItems: ${cart.length}\n\nYou'll receive a confirmation email shortly.`);
+            
+            // Clear cart
+            cart = [];
+            updateCartUI();
+            toggleCart();
+        }
+
+        // Close cart when clicking outside
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('cart-sidebar');
+            const cartButton = event.target.closest('button[onclick="toggleCart()"]');
+            
+            if (!sidebar.contains(event.target) && !cartButton && !sidebar.classList.contains('translate-x-full')) {
+                toggleCart();
+            }
+        });
+
+        // Close modal when clicking outside
+        document.getElementById('sell-modal').addEventListener('click', function(event) {
+            if (event.target === this) {
+                closeSellModal();
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98e110c7f504ea6a',t:'MTc2MDM4MTg3Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
